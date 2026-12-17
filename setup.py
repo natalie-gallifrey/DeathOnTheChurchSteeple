@@ -1,4 +1,5 @@
 import pygame as pg
+import pygame.freetype
 from enum import Enum
 import os
 
@@ -8,7 +9,7 @@ MONITOR_WIDTH = pg.display.Info().current_w
 MONITOR_HEIGHT = pg.display.Info().current_h
 CLOCK = pg.time.Clock()
 DEBUG = True
-GAME_FONT = pg.font.Font(os.path.join("game_font.ttf"), 10)
+GAME_FONT = pg.freetype.Font(os.path.join("game_font.ttf"))
 
 class Anchor(Enum):
     TOP_LEFT = 0
