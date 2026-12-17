@@ -44,9 +44,25 @@ def handle_events():
                         update_positions()
                 elif event.key == pg.K_RETURN:
                     App.pressed_enter = True
+                elif event.key in ALLOWED_INPUTS:
+                    for i in range(len(App.text_boxes)):
+                        if App.text_boxes[i].selected:
+                            potential_text = GAME_FONT.get_rect(App.text_boxes[i].input + event.unicode, size=App.text_boxes[i].font_size)
+                            if potential_text.width <= App.text_boxes[i].width_height[0] - 10:
+                                if event.key == pg.K_SPACE:
+                                    App.text_boxes[i].input += " "
+                                else:
+                                    App.text_boxes[i].input += event.unicode
+                elif event.key == pg.K_BACKSPACE:
+                    for i in range(len(App.text_boxes)):
+                        if App.text_boxes[i].selected and App.text_boxes[i].input != "":
+                            App.text_boxes[i].input = App.text_boxes[i].input[:-1]
 
 def entered_ip(text):
-    App.host_ip = text
+    if text == "":
+        App.host_ip = "Host"
+    else:
+        App.host_ip = text
 
 def draw_screen():
     App.window.fill(App.dark_background)

@@ -29,4 +29,6 @@ class TextBox:
                 self.enter(self.input)
         pg.draw.rect(App.window, act_colour, self.rect, 5, 5)
         if self.input == "":
-            display_text([self.empty_text], (self.top_left[0] + 10, self.top_left[1] + round(self.width_height[1] / 2)), self.font_size, Anchor.MIDDLE_LEFT, App.light_background)
+            display_text([self.empty_text], (self.top_left[0] + 7, self.top_left[1] + round(self.width_height[1] / 2)), self.font_size, Anchor.MIDDLE_LEFT, App.light_background)
+        else:
+            display_text([self.input], (self.top_left[0] + 7, self.top_left[1] + round(self.width_height[1] / 2)), self.font_size, Anchor.MIDDLE_LEFT, App.text_colour)
