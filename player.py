@@ -1,0 +1,34 @@
+from setup import *
+
+class Player:
+    def __init__(self, center_pos, seat_num):
+        self.size = scale_pos(93, 93)
+        self.seat_num = seat_num
+        self.rect = pg.rect.Rect((center_pos[0] - self.size [0] // 2, center_pos[1] - self.size[1] // 2), self.size)
+        self.name_rect = pg.rect.Rect((0, 0), scale_pos(115, 42))
+        if self.rect.centery > round(450 * App.window_scale):
+            self.name_rect.midtop = self.rect.midbottom
+        else:
+            self.name_rect.midbottom = self.rect.midtop
+
+    def update(self):
+        angle = (self.seat_num - 1 / len(App.seats)) * 2 * math.pi - (math.pi / 2)
+        player_x = round(800 * App.window_scale) + math.cos(angle) * round(353 * App.window_scale)
+        player_y = round(450 * App.window_scale) + math.sin(angle) * round(353 * App.window_scale)
+        self.size = scale_pos(93, 93)
+        self.rect = pg.rect.Rect((player_x - self.size[0] // 2, player_y - self.size[1] // 2), self.size)
+        self.name_rect = pg.rect.Rect((0, 0), scale_pos(115, 42))
+        if self.rect.centery > round(450 * App.window_scale):
+            self.name_rect.midtop = self.rect.midbottom
+        else:
+            self.name_rect.midbottom = self.rect.midtop
+
+    def draw(self):
+        # Draw Player Image Background and Border
+        pg.draw.rect(App.window, App.light_background, self.rect, border_radius=5)
+        pg.draw.rect(App.window, App.accent, self.rect, 3, 5)
+
+    def draw_name(self):
+        # Draw Nameplate Background and Border
+        pg.draw.rect(App.window, App.light_background, self.name_rect, border_radius=5)
+        pg.draw.rect(App.window, App.accent, self.name_rect, 3, 5)

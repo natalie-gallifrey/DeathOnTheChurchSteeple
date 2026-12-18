@@ -1,6 +1,9 @@
 from setup import *
 from text_box import TextBox
 from button import Button
+from token import Token
+from seat import Seat
+from player import Player
 
 def update_scale():
     App.window_scale = App.width / 1600
@@ -8,6 +11,9 @@ def update_scale():
 def update_positions():
     for i in range(len(App.text_boxes)):
         App.text_boxes[i].update_sizes()
+    for i in range(len(App.seats)):
+        App.seats[i].token.update()
+        App.seats[i].player.update()
 
 def handle_events():
     # Reset Inputs
@@ -65,6 +71,31 @@ def entered_ip(text):
     else:
         App.host_ip = text
     App.text_boxes.clear()
+    setup_game()
+
+def setup_game():
+    for i in range(20):
+        angle = (i / 20) * 2 * math.pi - (math.pi / 2)
+        print("angle = " + str(angle))
+        token_x = round(800 * App.window_scale) + math.cos(angle) * round(280 * App.window_scale)
+        print("token x = " + str(token_x))
+        token_y = round(450 * App.window_scale) + math.sin(angle) * round(280 * App.window_scale)
+        print("token y = " + str(token_y))
+        player_x = round(800 * App.window_scale) + math.cos(angle) * round(353 * App.window_scale)
+        player_y = round(450 * App.window_scale) + math.sin(angle) * round(353 * App.window_scale)
+        App.seats.append(Seat((token_x, token_y), i + 1, (player_x, player_y)))
+    print("-------------")
+    for i in range(20):
+        App.seats[i].token.update()
+        App.seats[i].player.update()
+
+def draw_seats():
+    for i in range(len(App.seats)):
+        App.seats[i].player.draw()
+    for i in range(len(App.seats)):
+        App.seats[i].token.draw()
+    for i in range(len(App.seats)):
+        App.seats[i].player.draw_name()
 
 def draw_screen():
     App.window.fill(App.dark_background)
@@ -79,6 +110,9 @@ def draw_screen():
         if st_mode.clicked():
             App.host_ip = "ST"
             App.text_boxes.clear()
+            setup_game()
+    else: # Display Game
+        draw_seats()
 
 if __name__ == "__main__":
     while True:

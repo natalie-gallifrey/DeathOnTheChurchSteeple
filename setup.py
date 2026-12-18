@@ -2,6 +2,7 @@ import pygame as pg
 import pygame.freetype
 from enum import Enum
 import os
+import math
 
 pg.init()
 pg.display.set_caption("Death On The Church Steeple")
@@ -28,6 +29,7 @@ class App:
     window = pg.display.set_mode((width, height))
     window_scale = 1.0
     prev_scale = 1.0 # The Previous Scale of the Window
+    seats = [] # Seat Data
     # Input
     text_boxes = []
     pressed_enter = False
