@@ -12,7 +12,7 @@ class Player:
             self.name_rect.midbottom = self.rect.midtop
 
     def update(self):
-        angle = (self.seat_num - 1 / len(App.seats)) * 2 * math.pi - (math.pi / 2)
+        angle = ((self.seat_num - 1) / len(App.seats)) * 2 * math.pi - (math.pi / 2)
         player_x = round(800 * App.window_scale) + math.cos(angle) * round(353 * App.window_scale)
         player_y = round(450 * App.window_scale) + math.sin(angle) * round(353 * App.window_scale)
         self.size = scale_pos(93, 93)

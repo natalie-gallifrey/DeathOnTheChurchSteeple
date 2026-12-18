@@ -11,12 +11,9 @@ class Token:
 
     def update(self):
         self.size = scale_pos(80, 80)
-        angle = (self.seat_num - 1 / len(App.seats)) * 2 * math.pi - (math.pi / 2)
-        print("update angle = " + str(angle))
+        angle = ((self.seat_num - 1) / len(App.seats)) * 2 * math.pi - (math.pi / 2)
         token_x = round(800 * App.window_scale) + math.cos(angle) * round(280 * App.window_scale)
-        print("update token x = " + str(token_x))
         token_y = round(450 * App.window_scale) + math.sin(angle) * round(280 * App.window_scale)
-        print("update token y = " + str(token_y))
         self.rect = pg.rect.Rect((token_x - self.size[0] // 2, token_y - self.size[1] // 2), self.size)
 
     def draw(self):

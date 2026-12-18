@@ -76,18 +76,11 @@ def entered_ip(text):
 def setup_game():
     for i in range(20):
         angle = (i / 20) * 2 * math.pi - (math.pi / 2)
-        print("angle = " + str(angle))
         token_x = round(800 * App.window_scale) + math.cos(angle) * round(280 * App.window_scale)
-        print("token x = " + str(token_x))
         token_y = round(450 * App.window_scale) + math.sin(angle) * round(280 * App.window_scale)
-        print("token y = " + str(token_y))
         player_x = round(800 * App.window_scale) + math.cos(angle) * round(353 * App.window_scale)
         player_y = round(450 * App.window_scale) + math.sin(angle) * round(353 * App.window_scale)
         App.seats.append(Seat((token_x, token_y), i + 1, (player_x, player_y)))
-    print("-------------")
-    for i in range(20):
-        App.seats[i].token.update()
-        App.seats[i].player.update()
 
 def draw_seats():
     for i in range(len(App.seats)):

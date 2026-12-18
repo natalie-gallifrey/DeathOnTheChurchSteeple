@@ -43,6 +43,8 @@ class App:
     # Networking
     host_ip = None
 
+# Utility Functions:
+
 def display_text(lines, position, font_size = 50, anchor = Anchor.TOP_LEFT, colour = App.text_colour):
     y = 0
     for i in range(len(lines)):
