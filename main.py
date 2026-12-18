@@ -1,5 +1,6 @@
 from setup import *
 from text_box import TextBox
+from button import Button
 
 def update_scale():
     App.window_scale = App.width / 1600
@@ -63,6 +64,7 @@ def entered_ip(text):
         App.host_ip = "Host"
     else:
         App.host_ip = text
+    App.text_boxes.clear()
 
 def draw_screen():
     App.window.fill(App.dark_background)
@@ -71,8 +73,12 @@ def draw_screen():
             App.text_boxes.append(TextBox("Leave Blank to Host", scale_pos(650, 200), scale_pos(300, 50), 20, entered_ip))
         display_text(["Death on the Church Steeple"], scale_pos(800, 20), anchor=Anchor.TOP_MIDDLE)
         display_text(["Enter Host IP:"], scale_pos(800, 160), 30, Anchor.TOP_MIDDLE)
+        st_mode = Button("Storyteller Mode", scale_pos(800, 400), scale_pos(200, 40), 20)
         for i in range(len(App.text_boxes)):
             App.text_boxes[i].draw()
+        if st_mode.clicked():
+            App.host_ip = "ST"
+            App.text_boxes.clear()
 
 if __name__ == "__main__":
     while True:
