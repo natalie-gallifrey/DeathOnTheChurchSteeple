@@ -30,13 +30,16 @@ class App:
     window_scale = 1.0
     prev_scale = 1.0 # The Previous Scale of the Window
     seats = [] # Seat Data
+    st_rects = []
+    st_nameplate = ["Natalie Gallifrey", "48.13% Win Rate"]
+    st_reminders = []
     # Input
     text_boxes = []
     pressed_enter = False
     left_clicked = False
     # Colours
-    dark_background = "#000042"
     light_background = "#000069"
+    dark_background = "#000042"
     text_colour = "#FF5500"
     accent = "#D5006D"
     selected = "#005500"

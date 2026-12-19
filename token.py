@@ -15,10 +15,12 @@ class Token:
         token_x = round(800 * App.window_scale) + math.cos(angle) * round(280 * App.window_scale)
         token_y = round(450 * App.window_scale) + math.sin(angle) * round(280 * App.window_scale)
         self.rect = pg.rect.Rect((token_x - self.size[0] // 2, token_y - self.size[1] // 2), self.size)
+        return angle, round(280 * App.window_scale)
 
     def draw(self):
         # Draw Token Background and Border
-        pg.draw.rect(App.window, App.light_background, self.rect, border_radius=5)
+        pg.draw.rect(App.window, App.dark_background, self.rect, border_radius=5)
         pg.draw.rect(App.window, App.accent, self.rect, 3, 5)
         # Write Seat Number
-        display_text([str(self.seat_num)], (self.rect.left + 6, self.rect.top + 6), 12)
+        if self.seat_num:
+            display_text([str(self.seat_num)], (self.rect.left + 6, self.rect.top + 6), 12)

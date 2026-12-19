@@ -28,12 +28,12 @@ class Player:
 
     def draw(self):
         # Draw Player Image Background and Border
-        pg.draw.rect(App.window, App.light_background, self.rect, border_radius=5)
+        pg.draw.rect(App.window, App.dark_background, self.rect, border_radius=5)
         pg.draw.rect(App.window, App.accent, self.rect, 3, 5)
 
     def draw_name(self):
         # Draw Nameplate Background and Border
-        pg.draw.rect(App.window, App.light_background, self.name_rect, border_radius=5)
+        pg.draw.rect(App.window, App.dark_background, self.name_rect, border_radius=5)
         pg.draw.rect(App.window, App.accent, self.name_rect, 3, 5)
         # Draw Name and Pronoun Text
         display_text([self.name], (self.name_rect.centerx, self.name_rect.top + 8), 12, Anchor.TOP_MIDDLE)

@@ -3,7 +3,7 @@ from text_box import TextBox
 from button import Button
 from token import Token
 from seat import Seat
-from player import Player
+from reminder import Reminder
 
 def update_scale():
     App.window_scale = App.width / 1600
@@ -12,8 +12,11 @@ def update_positions():
     for i in range(len(App.text_boxes)):
         App.text_boxes[i].update_sizes()
     for i in range(len(App.seats)):
-        App.seats[i].token.update()
+        App.seats[i].angle, App.seats[i].token_radius = App.seats[i].token.update()
         App.seats[i].player.update()
+    if len(App.st_rects) > 0:
+        App.st_rects[0] = pg.rect.Rect(scale_pos(20, 20), scale_pos(93, 93))
+        App.st_rects[1] = pg.rect.Rect(scale_pos(10, 113), scale_pos(115, 42))
 
 def handle_events():
     # Reset Inputs
@@ -64,6 +67,14 @@ def handle_events():
                     for i in range(len(App.text_boxes)):
                         if App.text_boxes[i].selected and App.text_boxes[i].input != "":
                             App.text_boxes[i].input = App.text_boxes[i].input[:-1]
+                elif event.key == pg.K_RIGHT:
+                    if App.host_ip and len(App.seats) < 20:
+                        App.seats.append(Seat((0, 0), len(App.seats) + 1, (0, 0), 69, 420))
+                        update_positions()
+                elif event.key == pg.K_LEFT:
+                    if App.host_ip and len(App.seats) > 5:
+                        App.seats.pop()
+                        update_positions()
 
 def entered_ip(text):
     if text == "":
@@ -74,13 +85,15 @@ def entered_ip(text):
     setup_game()
 
 def setup_game():
-    for i in range(20):
-        angle = (i / 20) * 2 * math.pi - (math.pi / 2)
+    App.st_rects.append(pg.rect.Rect(scale_pos(20, 20), scale_pos(93, 93)))
+    App.st_rects.append(pg.rect.Rect(scale_pos(10, 113), scale_pos(115, 42)))
+    for i in range(11):
+        angle = (i / 11) * 2 * math.pi - (math.pi / 2)
         token_x = round(800 * App.window_scale) + math.cos(angle) * round(280 * App.window_scale)
         token_y = round(450 * App.window_scale) + math.sin(angle) * round(280 * App.window_scale)
         player_x = round(800 * App.window_scale) + math.cos(angle) * round(353 * App.window_scale)
         player_y = round(450 * App.window_scale) + math.sin(angle) * round(353 * App.window_scale)
-        App.seats.append(Seat((token_x, token_y), i + 1, (player_x, player_y)))
+        App.seats.append(Seat((token_x, token_y), i + 1, (player_x, player_y), angle, round(280 * App.window_scale)))
 
 def draw_seats():
     for i in range(len(App.seats)):
@@ -90,8 +103,17 @@ def draw_seats():
     for i in range(len(App.seats)):
         App.seats[i].player.draw_name()
 
+def draw_st_area():
+    # Draw ST Image
+    for i in range(2):
+        pg.draw.rect(App.window, App.dark_background, App.st_rects[i], border_radius=5)
+        pg.draw.rect(App.window, App.accent, App.st_rects[i],3, 5)
+    # Draw Name and Pronoun Text
+    display_text([App.st_nameplate[0]], (App.st_rects[1].centerx, App.st_rects[1].top + 8), 12, Anchor.TOP_MIDDLE)
+    display_text([App.st_nameplate[1]], (App.st_rects[1].centerx, App.st_rects[1].bottom - 8), 10, Anchor.BOTTOM_MIDDLE)
+
 def draw_screen():
-    App.window.fill(App.dark_background)
+    App.window.fill(App.light_background)
     if not App.host_ip: # Display Starting Screen
         if len(App.text_boxes) == 0:
             App.text_boxes.append(TextBox("Leave Blank to Host", scale_pos(650, 200), scale_pos(300, 50), 20, entered_ip))
@@ -105,6 +127,7 @@ def draw_screen():
             App.text_boxes.clear()
             setup_game()
     else: # Display Game
+        draw_st_area()
         draw_seats()
 
 if __name__ == "__main__":
