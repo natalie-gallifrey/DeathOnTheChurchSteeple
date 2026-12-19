@@ -64,6 +64,10 @@ def display_text(lines, position, font_size = 50, anchor = Anchor.TOP_LEFT, colo
                 GAME_FONT.render_to(App.window, (position[0] - round(line_rect.width / 2), (position[1] - round(line_rect.height / 2)) + y), line, colour,
                                     size=int(font_size * App.height / 900))
                 y += line_rect.height + 5
+            case Anchor.BOTTOM_MIDDLE:
+                GAME_FONT.render_to(App.window,
+                                    (position[0] - round(line_rect.width / 2), (position[1] - line_rect.height) + y), line, colour, size=int(font_size * App.height / 900))
+                y += line_rect.height + 5
 
 def scale_pos(pos_0, pos_1):
     return round(pos_0 * App.window_scale), round(pos_1 * App.window_scale)

@@ -2,6 +2,9 @@ from setup import *
 
 class Player:
     def __init__(self, center_pos, seat_num):
+        self.name = "Natalie Gallifrey"
+        self.pronoun = "48.13% Win Rate"
+        self.image = None
         self.size = scale_pos(93, 93)
         self.seat_num = seat_num
         self.rect = pg.rect.Rect((center_pos[0] - self.size [0] // 2, center_pos[1] - self.size[1] // 2), self.size)
@@ -32,3 +35,6 @@ class Player:
         # Draw Nameplate Background and Border
         pg.draw.rect(App.window, App.light_background, self.name_rect, border_radius=5)
         pg.draw.rect(App.window, App.accent, self.name_rect, 3, 5)
+        # Draw Name and Pronoun Text
+        display_text([self.name], (self.name_rect.centerx, self.name_rect.top + 8), 12, Anchor.TOP_MIDDLE)
+        display_text([self.pronoun], (self.name_rect.centerx, self.name_rect.bottom - 8), 10, Anchor.BOTTOM_MIDDLE)
