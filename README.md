@@ -16,3 +16,6 @@ I am not 100% sure, but I have some ideas:
 
 ### What's wrong with you?
 A lot.
+
+### Do you have an Important Update?
+Yes. I have decided that I will put a lot of effort into making this app a great way for me to recreate game states for adding to my journal in order to make sure my journal is consistent in the case where there ends up being several different BOTC alternatives being used. Features after that are less priority, but it would be fun to have my own functioning Social Deduction app so I'll be working towards that as and when I can in the background.
