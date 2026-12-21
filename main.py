@@ -26,6 +26,10 @@ def update_positions():
         App.modal_info[0] = pg.Rect((new_left, new_top), (new_width, new_height))
     if App.st_nameplate[2]:
         App.st_nameplate[2] = pg.transform.smoothscale(NAME_IMAGE[App.st_nameplate[0]], (round(93 * App.window_scale) - 6, round(93 * App.window_scale) - 6))
+    for i in range(3):
+        App.st_bluffs[i].update()
+    App.st_token.update()
+    App.prev_scale = App.window_scale
 
 def handle_events():
     # Reset Inputs
@@ -94,8 +98,15 @@ def entered_ip(text):
     setup_game()
 
 def setup_game():
+    # Create ST Area
     App.st_rects.append(pg.rect.Rect(scale_pos(20, 20), scale_pos(93, 93)))
     App.st_rects.append(pg.rect.Rect(scale_pos(10, 113), scale_pos(115, 42)))
+    App.st_token = Token(scale_pos(66, 195), "ST")
+    bluff_x = 0
+    for i in range(3):
+        App.st_bluffs.append(Token(scale_pos(80 + 90 * bluff_x, 330)))
+        bluff_x += 1
+    # Create Seats
     for i in range(11):
         angle = (i / 11) * 2 * math.pi - (math.pi / 2)
         token_x = round(800 * App.window_scale) + math.cos(angle) * round(280 * App.window_scale)
@@ -122,6 +133,12 @@ def draw_st_area():
     # Draw Name and Pronoun Text
     display_text([App.st_nameplate[0]], (App.st_rects[1].centerx, App.st_rects[1].top + 10), 12, Anchor.TOP_MIDDLE)
     display_text([App.st_nameplate[1]], (App.st_rects[1].centerx, App.st_rects[1].bottom - 10), 10, Anchor.BOTTOM_MIDDLE)
+    # Draw ST Token
+    App.st_token.draw()
+    # Draw Bluffs
+    display_text(["Demon Bluffs:"], (App.st_bluffs[1].rect.centerx, App.st_bluffs[1].rect.top - 10), 16, Anchor.BOTTOM_MIDDLE)
+    for i in range(3):
+        App.st_bluffs[i].draw()
     # Check if Nameplate is Clicked
     if App.left_clicked and App.st_rects[1].collidepoint(pg.mouse.get_pos()):
         App.text_boxes[:] = [x for x in App.text_boxes if not x.empty_text == "Enter Name"]
@@ -177,7 +194,7 @@ def draw_screen():
         st_mode = Button("Storyteller Mode", scale_pos(800, 400), scale_pos(200, 40), 20)
         for i in range(len(App.text_boxes)):
             App.text_boxes[i].draw()
-        if st_mode.clicked():
+        if True: # To Bring Back the Starting Screen, replace "True" with "st_mode.clicked()"
             App.host_ip = "ST"
             App.text_boxes.clear()
             setup_game()

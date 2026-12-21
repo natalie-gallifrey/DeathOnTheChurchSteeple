@@ -41,7 +41,10 @@ class App:
     seats = [] # Seat Data
     st_rects = []
     st_nameplate = ["", "", None]
+    st_token = None
+    st_friends = []
     st_reminders = []
+    st_bluffs = []
     modal_info = []
     # Input
     text_boxes = []
@@ -84,6 +87,9 @@ def display_text(lines, position, font_size = 50, anchor = Anchor.TOP_LEFT, colo
 
 def scale_pos(pos_0, pos_1):
     return round(pos_0 * App.window_scale), round(pos_1 * App.window_scale)
+
+def scale_tuple(pos):
+    return round(pos[0] * App.window_scale), round(pos[1] * App.window_scale)
 
 ALLOWED_INPUTS = [pg.K_0, pg.K_1, pg.K_2, pg.K_3, pg.K_4, pg.K_5, pg.K_6, pg.K_7, pg.K_8, pg.K_9, pg.K_a, pg.K_b, pg.K_c, pg.K_d, pg.K_e, pg.K_f, pg.K_g, pg.K_h,
                   pg.K_i, pg.K_j, pg.K_k, pg.K_l, pg.K_m, pg.K_n, pg.K_o, pg.K_p, pg.K_q, pg.K_r, pg.K_s, pg.K_t, pg.K_u, pg.K_v, pg.K_w, pg.K_x, pg.K_y, pg.K_z, pg.K_SPACE,
