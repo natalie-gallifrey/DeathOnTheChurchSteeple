@@ -30,12 +30,17 @@ def update_positions():
     # Update Storytellers
     for i in range(len(App.storytellers)):
         App.storytellers[i].update()
+    # Update Characters
+    for i in range(len(App.characters)):
+        App.characters[i].images[Alignment.GOOD] = pg.transform.smoothscale(App.characters[i].og_good, (round(80 * App.window_scale) - 6, round(80 * App.window_scale) - 6))
+        App.characters[i].images[Alignment.EVIL] = pg.transform.smoothscale(App.characters[i].og_evil, (round(80 * App.window_scale) - 6, round(80 * App.window_scale) - 6))
     App.prev_scale = App.window_scale
 
 def handle_events():
     # Reset Inputs
     App.pressed_enter = False
     App.left_clicked = False
+    App.right_clicked = False
     # Trigger Event Functions
     for event in pg.event.get():
         match event.type:
@@ -50,6 +55,8 @@ def handle_events():
                         if App.text_boxes[i].rect.collidepoint(pg.mouse.get_pos()):
                             App.text_boxes[i].selected = True
                             App.left_clicked = False
+                elif event.button == 2:
+                    App.right_clicked = True
             case pg.KEYUP:
                 if event.key == pg.K_F11:
                     if not App.fullscreen:
@@ -117,6 +124,7 @@ def setup_game():
         player_x = round(800 * App.window_scale) + math.cos(angle) * round(353 * App.window_scale)
         player_y = round(450 * App.window_scale) + math.sin(angle) * round(353 * App.window_scale)
         App.seats.append(Seat((token_x, token_y), i + 1, (player_x, player_y), angle, round(280 * App.window_scale)))
+    update_positions()
 
 def draw_seats():
     for i in range(len(App.seats)):
@@ -163,10 +171,37 @@ def draw_modal():
             App.text_boxes[:] = [x for x in App.text_boxes if not x.empty_text == "Enter Name"]
             App.modal_info = []
             App.left_clicked = False
+    elif isinstance(App.modal_info[1], Token):
+        alignment = None
+        display_text(["Select Alignment:"], scale_pos(380, 230), 14, Anchor.BOTTOM_MIDDLE)
+        if App.modal_info[2] == 0:
+            alignment_button = Button("Default", scale_pos(380, 250), scale_pos(135, 30), 14)
+            if alignment_button.clicked():
+                App.modal_info[2] = 1
+        elif App.modal_info[2] == 1:
+            alignment = Alignment.GOOD
+            alignment_button = Button("Good", scale_pos(380, 250), scale_pos(135, 30), 14)
+            if alignment_button.clicked():
+                App.modal_info[2] = 2
+        else:
+            alignment = Alignment.EVIL
+            alignment_button = Button("Evil", scale_pos(380, 250), scale_pos(135, 30), 14)
+            if alignment_button.clicked():
+                App.modal_info[2] = 0
+        display_text(["Search Character:"], scale_pos(1223, 225), 14, Anchor.BOTTOM_MIDDLE)
+        for i in range(40 * (App.modal_info[4] - 1), min(len(App.modal_info[3]), 40 * App.modal_info[4])):
+            Token(scale_pos(390 + 90 * (i % 10), 320 + 90 * (i // 10)), "MENU", App.modal_info[3][i], alignment).draw()
+        if App.modal_info[4] > 1:
+            back_button = Button("Back", scale_pos(720, 670), scale_pos(80, 30), 14)
+            if back_button.clicked():
+                App.modal_info[4] -= 1
+        if len(App.modal_info[3]) > 40 * App.modal_info[4]:
+            next_button = Button("Next", scale_pos(880, 670), scale_pos(80, 30), 14)
+            if next_button.clicked():
+                App.modal_info[4] += 1
     # Close if Clicked Outside
     if App.left_clicked and not App.modal_info[0].collidepoint(pg.mouse.get_pos()):
-        if isinstance(App.modal_info[1], Player) or isinstance(App.modal_info[1], Storyteller):
-            App.text_boxes[:] = [x for x in App.text_boxes if not x.empty_text == "Enter Name"]
+        refresh_modal_text_boxes()
         App.modal_info = []
         App.left_clicked = False
 

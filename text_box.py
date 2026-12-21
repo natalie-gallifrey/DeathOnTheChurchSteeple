@@ -1,7 +1,7 @@
 from setup import *
 
 class TextBox:
-    def __init__(self, empty_text, top_left, width_height, font_size, enter, start_input = ""):
+    def __init__(self, empty_text, top_left, width_height, font_size, enter = None, start_input = ""):
         self.empty_text = empty_text
         self.top_left = top_left
         self.width_height = width_height

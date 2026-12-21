@@ -1,14 +1,33 @@
 import pygame as pg
-from setup import App, display_text, scale_pos
+from setup import App, display_text, scale_pos, refresh_modal_text_boxes, Anchor
 import math
+from text_box import TextBox
+from enum import Enum
+
+class DeadState(Enum):
+    ALIVE = 0
+    DEAD = 1
+    NO_VOTE = 2
+
+def search_characters(text_input):
+    if text_input != "":
+        App.modal_info[3].clear()
+        for i in range(len(App.characters)):
+            if text_input.upper() in App.characters[i].name.upper():
+                App.modal_info[3].append(App.characters[i])
+    else:
+        App.modal_info[3] = App.characters.copy()
 
 class Token:
-    def __init__(self, center_pos, seat_number = None):
+    def __init__(self, center_pos, seat_number = None, starting_char = None, alignment = None):
         self.size = scale_pos(80, 80)
         self.rect = pg.rect.Rect((center_pos[0] - self.size [0] // 2, center_pos[1] - self.size[1] // 2), self.size)
-        self.character = None
-        self.alignment = None
+        self.character = starting_char
+        self.alignment = alignment
+        if starting_char and not alignment:
+            self.alignment = starting_char.default_alignment
         self.seat_num = seat_number
+        self.dead_state = DeadState.ALIVE
 
     def update(self):
         self.size = scale_pos(80, 80)
@@ -28,5 +47,29 @@ class Token:
             pg.draw.rect(App.window, App.dark_background, self.rect, border_radius=5)
             pg.draw.rect(App.window, App.accent, self.rect, 3, 5)
         # Write Seat Number
-        if self.seat_num and self.seat_num != "ST":
+        if self.seat_num and self.seat_num != "ST" and self.seat_num != "MENU":
             display_text([str(self.seat_num)], (self.rect.left + 6, self.rect.top + 6), 12)
+        # Draw Token Character
+        if self.character:
+            App.window.blit(self.character.images[self.alignment], (self.rect.left + 3, self.rect.top - 2))
+            display_text([self.character.name], (self.rect.centerx, self.rect.bottom - 10),10, Anchor.BOTTOM_MIDDLE, shrink_fit=True)
+        # Check if Token is clicked
+        if App.left_clicked and self.rect.collidepoint(pg.mouse.get_pos()):
+            if self.seat_num == "MENU":
+                App.left_clicked = False
+                App.modal_info[1].character = self.character
+                App.modal_info[1].alignment = self.alignment
+                refresh_modal_text_boxes()
+                App.modal_info = []
+            elif not App.modal_info:
+                App.left_clicked = False
+                refresh_modal_text_boxes()
+                App.modal_info = [pg.rect.Rect(scale_pos(300, 200), scale_pos(1000, 500)), self, 0, App.characters.copy(), 1]
+                App.text_boxes.append(TextBox("Search Character", scale_pos(1155, 233), scale_pos(135, 30), 14, search_characters))
+        elif App.right_clicked and self.rect.collidepoint(pg.mouse.get_pos()):
+            if self.dead_state == DeadState.ALIVE:
+                self.dead_state = DeadState.DEAD
+            elif self.dead_state == DeadState.DEAD:
+                self.dead_state = DeadState.NO_VOTE
+            else:
+                self.dead_state = DeadState.ALIVE
