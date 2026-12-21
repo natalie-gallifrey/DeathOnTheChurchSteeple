@@ -4,31 +4,32 @@ from button import Button
 from token import Token
 from seat import Seat
 from reminder import Reminder
-from player import Player
+from player import Player, Storyteller
 
 def update_scale():
     App.window_scale = App.width / 1600
 
 def update_positions():
+    # Update Text Boxes
     for i in range(len(App.text_boxes)):
         App.text_boxes[i].update_sizes()
+    # Update Seats
     for i in range(len(App.seats)):
         App.seats[i].angle, App.seats[i].token_radius = App.seats[i].token.update()
         App.seats[i].player.update()
-    if len(App.st_rects) > 0:
-        App.st_rects[0] = pg.rect.Rect(scale_pos(20, 20), scale_pos(93, 93))
-        App.st_rects[1] = pg.rect.Rect(scale_pos(10, 113), scale_pos(115, 42))
+    # Update Modal
     if len(App.modal_info) > 0:
         new_top = round((App.modal_info[0].top / App.prev_scale) * App.window_scale)
         new_left = round((App.modal_info[0].left / App.prev_scale) * App.window_scale)
         new_width = round((App.modal_info[0].width / App.prev_scale) * App.window_scale)
         new_height = round((App.modal_info[0].height / App.prev_scale) * App.window_scale)
         App.modal_info[0] = pg.Rect((new_left, new_top), (new_width, new_height))
-    if App.st_nameplate[2]:
-        App.st_nameplate[2] = pg.transform.smoothscale(NAME_IMAGE[App.st_nameplate[0]], (round(93 * App.window_scale) - 6, round(93 * App.window_scale) - 6))
+    # Update Bluffs
     for i in range(3):
         App.st_bluffs[i].update()
-    App.st_token.update()
+    # Update Storytellers
+    for i in range(len(App.storytellers)):
+        App.storytellers[i].update()
     App.prev_scale = App.window_scale
 
 def handle_events():
@@ -88,6 +89,10 @@ def handle_events():
                     if App.host_ip and len(App.seats) > 5:
                         App.seats.pop()
                         update_positions()
+                elif event.key == pg.K_UP and len(App.storytellers) != 3:
+                    App.storytellers.append(Storyteller(len(App.storytellers)))
+                elif event.key == pg.K_DOWN and len(App.storytellers) != 1:
+                    App.storytellers.pop()
 
 def entered_ip(text):
     if text == "":
@@ -99,9 +104,7 @@ def entered_ip(text):
 
 def setup_game():
     # Create ST Area
-    App.st_rects.append(pg.rect.Rect(scale_pos(20, 20), scale_pos(93, 93)))
-    App.st_rects.append(pg.rect.Rect(scale_pos(10, 113), scale_pos(115, 42)))
-    App.st_token = Token(scale_pos(66, 195), "ST")
+    App.storytellers.append(Storyteller(0))
     bluff_x = 0
     for i in range(3):
         App.st_bluffs.append(Token(scale_pos(80 + 90 * bluff_x, 330)))
@@ -124,35 +127,19 @@ def draw_seats():
         App.seats[i].player.draw_name()
 
 def draw_st_area():
-    # Draw ST Image
-    for i in range(2):
-        pg.draw.rect(App.window, App.dark_background, App.st_rects[i], border_radius=5)
-        if i == 0 and App.st_nameplate[2]:
-            App.window.blit(App.st_nameplate[2], (App.st_rects[i].left + 3, App.st_rects[i].top + 3))
-        pg.draw.rect(App.window, App.accent, App.st_rects[i],3, 5)
-    # Draw Name and Pronoun Text
-    display_text([App.st_nameplate[0]], (App.st_rects[1].centerx, App.st_rects[1].top + 10), 12, Anchor.TOP_MIDDLE)
-    display_text([App.st_nameplate[1]], (App.st_rects[1].centerx, App.st_rects[1].bottom - 10), 10, Anchor.BOTTOM_MIDDLE)
-    # Draw ST Token
-    App.st_token.draw()
+    for i in range(len(App.storytellers)):
+        App.storytellers[i].draw()
     # Draw Bluffs
     display_text(["Demon Bluffs:"], (App.st_bluffs[1].rect.centerx, App.st_bluffs[1].rect.top - 10), 16, Anchor.BOTTOM_MIDDLE)
     for i in range(3):
         App.st_bluffs[i].draw()
-    # Check if Nameplate is Clicked
-    if App.left_clicked and App.st_rects[1].collidepoint(pg.mouse.get_pos()):
-        App.text_boxes[:] = [x for x in App.text_boxes if not x.empty_text == "Enter Name"]
-        App.left_clicked = False
-        App.modal_info = [pg.rect.Rect(scale_pos(600, 375), scale_pos(400, 150)), "ST"]
-        App.text_boxes.append(TextBox("Enter Name", scale_pos(650, 473), scale_pos(115, 42), 12, None, App.st_nameplate[0]))
-        App.text_boxes.append(TextBox("Enter Name", scale_pos(835, 473), scale_pos(115, 42), 10, None, App.st_nameplate[1]))
 
 def draw_modal():
     # Draw Background
     pg.draw.rect(App.window, App.dark_background, App.modal_info[0], border_radius=5)
     pg.draw.rect(App.window, App.accent, App.modal_info[0], 3, 5)
     # Handle Potential Nameplate Change
-    if isinstance(App.modal_info[1], Player) or App.modal_info[1] == "ST":
+    if isinstance(App.modal_info[1], Player) or isinstance(App.modal_info[1], Storyteller):
         display_text(["Enter Player Name"], scale_pos(707, 463), 14, Anchor.BOTTOM_MIDDLE)
         display_text(["Enter Player Pronouns"], scale_pos(892, 463), 14, Anchor.BOTTOM_MIDDLE)
         update_button = Button("Update Details", scale_pos(800, 410), scale_pos(125, 42), 14)
@@ -166,19 +153,19 @@ def draw_modal():
                 else:
                     App.modal_info[1].image = None
             else:
-                App.st_nameplate[0] = App.text_boxes[-2].input
-                App.st_nameplate[1] = App.text_boxes[-1].input
+                App.modal_info[1].name = App.text_boxes[-2].input
+                App.modal_info[1].pronoun = App.text_boxes[-1].input
                 if App.text_boxes[-2].input in NAME_IMAGE:
-                    App.st_nameplate[2] = NAME_IMAGE[App.st_nameplate[0]]
-                    update_positions()
+                    App.modal_info[1].image = NAME_IMAGE[App.modal_info[1].name]
+                    App.modal_info[1].update()
                 else:
-                    App.st_nameplate[2] = None
+                    App.modal_info[1].image = None
             App.text_boxes[:] = [x for x in App.text_boxes if not x.empty_text == "Enter Name"]
             App.modal_info = []
             App.left_clicked = False
     # Close if Clicked Outside
     if App.left_clicked and not App.modal_info[0].collidepoint(pg.mouse.get_pos()):
-        if isinstance(App.modal_info[1], Player) or App.modal_info[1] == "ST":
+        if isinstance(App.modal_info[1], Player) or isinstance(App.modal_info[1], Storyteller):
             App.text_boxes[:] = [x for x in App.text_boxes if not x.empty_text == "Enter Name"]
         App.modal_info = []
         App.left_clicked = False

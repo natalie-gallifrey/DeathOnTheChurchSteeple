@@ -39,9 +39,7 @@ class App:
     window_scale = 1.0
     prev_scale = 1.0 # The Previous Scale of the Window
     seats = [] # Seat Data
-    st_rects = []
-    st_nameplate = ["", "", None]
-    st_token = None
+    storytellers = []
     st_friends = []
     st_reminders = []
     st_bluffs = []
