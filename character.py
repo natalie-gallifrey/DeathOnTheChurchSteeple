@@ -1,0 +1,19 @@
+from enum import Enum
+
+class Alignment(Enum):
+    GOOD = 1
+    EVIL = 2
+
+class Character:
+    def __init__(self, name, good_image, evil_image, reminders = None, global_reminders = None):
+        self.name = name
+        self.images = {
+            Alignment.GOOD: good_image,
+            Alignment.EVIL: evil_image
+        }
+        self.reminders = reminders
+        if not self.reminders:
+            self.reminders = []
+        self.global_reminders = global_reminders
+        if not self.global_reminders:
+            self.global_reminders = []

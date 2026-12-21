@@ -12,6 +12,15 @@ CLOCK = pg.time.Clock()
 DEBUG = True
 GAME_FONT = pg.freetype.Font(os.path.join("game_font.ttf"))
 
+# Player Images
+NATALIE_GALLIFREY = pg.image.load(os.path.join("Player Images", "Natalie Gallifrey.png"))
+BEN_BURNS = pg.image.load(os.path.join("Player Images", "Ben B.png"))
+
+NAME_IMAGE = {
+    "Natalie Gallifrey": NATALIE_GALLIFREY,
+    "Ben Burns": BEN_BURNS
+}
+
 class Anchor(Enum):
     TOP_LEFT = 0
     TOP_MIDDLE = 1
@@ -31,7 +40,7 @@ class App:
     prev_scale = 1.0 # The Previous Scale of the Window
     seats = [] # Seat Data
     st_rects = []
-    st_nameplate = ["", ""]
+    st_nameplate = ["", "", None]
     st_reminders = []
     modal_info = []
     # Input

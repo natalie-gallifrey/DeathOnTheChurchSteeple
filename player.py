@@ -26,10 +26,14 @@ class Player:
             self.name_rect.midtop = self.rect.midbottom
         else:
             self.name_rect.midbottom = self.rect.midtop
+        if self.image:
+            self.image = pg.transform.smoothscale(NAME_IMAGE[self.name], (round(93 * App.window_scale) - 6, round(93 * App.window_scale) - 6))
 
     def draw(self):
         # Draw Player Image Background and Border
         pg.draw.rect(App.window, App.dark_background, self.rect, border_radius=5)
+        if self.image:
+            App.window.blit(self.image, (self.rect.left + 3, self.rect.top + 3))
         pg.draw.rect(App.window, App.accent, self.rect, 3, 5)
 
     def draw_name(self):
@@ -37,8 +41,8 @@ class Player:
         pg.draw.rect(App.window, App.dark_background, self.name_rect, border_radius=5)
         pg.draw.rect(App.window, App.accent, self.name_rect, 3, 5)
         # Draw Name and Pronoun Text
-        display_text([self.name], (self.name_rect.centerx, self.name_rect.top + 8), 12, Anchor.TOP_MIDDLE)
-        display_text([self.pronoun], (self.name_rect.centerx, self.name_rect.bottom - 8), 10, Anchor.BOTTOM_MIDDLE)
+        display_text([self.name], (self.name_rect.centerx, self.name_rect.top + 10), 12, Anchor.TOP_MIDDLE)
+        display_text([self.pronoun], (self.name_rect.centerx, self.name_rect.bottom - 10), 10, Anchor.BOTTOM_MIDDLE)
         # Check if the Nameplate has been Clicked
         if App.left_clicked and self.name_rect.collidepoint(pg.mouse.get_pos()):
             App.text_boxes[:] = [x for x in App.text_boxes if not x.empty_text == "Enter Name"]

@@ -7,6 +7,7 @@ class Token:
         self.size = scale_pos(80, 80)
         self.rect = pg.rect.Rect((center_pos[0] - self.size [0] // 2, center_pos[1] - self.size[1] // 2), self.size)
         self.character = None
+        self.alignment = None
         self.seat_num = seat_number
 
     def update(self):

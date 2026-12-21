@@ -24,6 +24,8 @@ def update_positions():
         new_width = round((App.modal_info[0].width / App.prev_scale) * App.window_scale)
         new_height = round((App.modal_info[0].height / App.prev_scale) * App.window_scale)
         App.modal_info[0] = pg.Rect((new_left, new_top), (new_width, new_height))
+    if App.st_nameplate[2]:
+        App.st_nameplate[2] = pg.transform.smoothscale(NAME_IMAGE[App.st_nameplate[0]], (round(93 * App.window_scale) - 6, round(93 * App.window_scale) - 6))
 
 def handle_events():
     # Reset Inputs
@@ -114,10 +116,12 @@ def draw_st_area():
     # Draw ST Image
     for i in range(2):
         pg.draw.rect(App.window, App.dark_background, App.st_rects[i], border_radius=5)
+        if i == 0 and App.st_nameplate[2]:
+            App.window.blit(App.st_nameplate[2], (App.st_rects[i].left + 3, App.st_rects[i].top + 3))
         pg.draw.rect(App.window, App.accent, App.st_rects[i],3, 5)
     # Draw Name and Pronoun Text
-    display_text([App.st_nameplate[0]], (App.st_rects[1].centerx, App.st_rects[1].top + 8), 12, Anchor.TOP_MIDDLE)
-    display_text([App.st_nameplate[1]], (App.st_rects[1].centerx, App.st_rects[1].bottom - 8), 10, Anchor.BOTTOM_MIDDLE)
+    display_text([App.st_nameplate[0]], (App.st_rects[1].centerx, App.st_rects[1].top + 10), 12, Anchor.TOP_MIDDLE)
+    display_text([App.st_nameplate[1]], (App.st_rects[1].centerx, App.st_rects[1].bottom - 10), 10, Anchor.BOTTOM_MIDDLE)
     # Check if Nameplate is Clicked
     if App.left_clicked and App.st_rects[1].collidepoint(pg.mouse.get_pos()):
         App.text_boxes[:] = [x for x in App.text_boxes if not x.empty_text == "Enter Name"]
@@ -139,9 +143,19 @@ def draw_modal():
             if isinstance(App.modal_info[1], Player):
                 App.modal_info[1].name = App.text_boxes[-2].input
                 App.modal_info[1].pronoun = App.text_boxes[-1].input
+                if App.text_boxes[-2].input in NAME_IMAGE:
+                    App.modal_info[1].image = NAME_IMAGE[App.modal_info[1].name]
+                    App.modal_info[1].update()
+                else:
+                    App.modal_info[1].image = None
             else:
                 App.st_nameplate[0] = App.text_boxes[-2].input
                 App.st_nameplate[1] = App.text_boxes[-1].input
+                if App.text_boxes[-2].input in NAME_IMAGE:
+                    App.st_nameplate[2] = NAME_IMAGE[App.st_nameplate[0]]
+                    update_positions()
+                else:
+                    App.st_nameplate[2] = None
             App.text_boxes[:] = [x for x in App.text_boxes if not x.empty_text == "Enter Name"]
             App.modal_info = []
             App.left_clicked = False
