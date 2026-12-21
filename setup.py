@@ -31,8 +31,9 @@ class App:
     prev_scale = 1.0 # The Previous Scale of the Window
     seats = [] # Seat Data
     st_rects = []
-    st_nameplate = ["Natalie Gallifrey", "48.13% Win Rate"]
+    st_nameplate = ["", ""]
     st_reminders = []
+    modal_info = []
     # Input
     text_boxes = []
     pressed_enter = False

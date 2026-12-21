@@ -1,13 +1,13 @@
 from setup import *
 
 class TextBox:
-    def __init__(self, empty_text, top_left, width_height, font_size, enter):
+    def __init__(self, empty_text, top_left, width_height, font_size, enter, start_input = ""):
         self.empty_text = empty_text
         self.top_left = top_left
         self.width_height = width_height
         self.font_size = font_size
         self.selected = False
-        self.input = ""
+        self.input = start_input
         self.rect = pg.Rect(top_left, width_height)
         self.enter = enter
 
@@ -25,7 +25,7 @@ class TextBox:
         act_colour = App.accent
         if self.selected:
             act_colour = App.selected
-            if App.pressed_enter:
+            if App.pressed_enter and self.enter:
                 self.enter(self.input)
         pg.draw.rect(App.window, act_colour, self.rect, 5, 5)
         if self.input == "":

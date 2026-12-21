@@ -4,6 +4,7 @@ from button import Button
 from token import Token
 from seat import Seat
 from reminder import Reminder
+from player import Player
 
 def update_scale():
     App.window_scale = App.width / 1600
@@ -17,6 +18,12 @@ def update_positions():
     if len(App.st_rects) > 0:
         App.st_rects[0] = pg.rect.Rect(scale_pos(20, 20), scale_pos(93, 93))
         App.st_rects[1] = pg.rect.Rect(scale_pos(10, 113), scale_pos(115, 42))
+    if len(App.modal_info) > 0:
+        new_top = round((App.modal_info[0].top / App.prev_scale) * App.window_scale)
+        new_left = round((App.modal_info[0].left / App.prev_scale) * App.window_scale)
+        new_width = round((App.modal_info[0].width / App.prev_scale) * App.window_scale)
+        new_height = round((App.modal_info[0].height / App.prev_scale) * App.window_scale)
+        App.modal_info[0] = pg.Rect((new_left, new_top), (new_width, new_height))
 
 def handle_events():
     # Reset Inputs
@@ -111,6 +118,40 @@ def draw_st_area():
     # Draw Name and Pronoun Text
     display_text([App.st_nameplate[0]], (App.st_rects[1].centerx, App.st_rects[1].top + 8), 12, Anchor.TOP_MIDDLE)
     display_text([App.st_nameplate[1]], (App.st_rects[1].centerx, App.st_rects[1].bottom - 8), 10, Anchor.BOTTOM_MIDDLE)
+    # Check if Nameplate is Clicked
+    if App.left_clicked and App.st_rects[1].collidepoint(pg.mouse.get_pos()):
+        App.text_boxes[:] = [x for x in App.text_boxes if not x.empty_text == "Enter Name"]
+        App.left_clicked = False
+        App.modal_info = [pg.rect.Rect(scale_pos(600, 375), scale_pos(400, 150)), "ST"]
+        App.text_boxes.append(TextBox("Enter Name", scale_pos(650, 473), scale_pos(115, 42), 12, None, App.st_nameplate[0]))
+        App.text_boxes.append(TextBox("Enter Name", scale_pos(835, 473), scale_pos(115, 42), 10, None, App.st_nameplate[1]))
+
+def draw_modal():
+    # Draw Background
+    pg.draw.rect(App.window, App.dark_background, App.modal_info[0], border_radius=5)
+    pg.draw.rect(App.window, App.accent, App.modal_info[0], 3, 5)
+    # Handle Potential Nameplate Change
+    if isinstance(App.modal_info[1], Player) or App.modal_info[1] == "ST":
+        display_text(["Enter Player Name"], scale_pos(707, 463), 14, Anchor.BOTTOM_MIDDLE)
+        display_text(["Enter Player Pronouns"], scale_pos(892, 463), 14, Anchor.BOTTOM_MIDDLE)
+        update_button = Button("Update Details", scale_pos(800, 410), scale_pos(125, 42), 14)
+        if update_button.clicked():
+            if isinstance(App.modal_info[1], Player):
+                App.modal_info[1].name = App.text_boxes[-2].input
+                App.modal_info[1].pronoun = App.text_boxes[-1].input
+            else:
+                App.st_nameplate[0] = App.text_boxes[-2].input
+                App.st_nameplate[1] = App.text_boxes[-1].input
+            App.text_boxes[:] = [x for x in App.text_boxes if not x.empty_text == "Enter Name"]
+            App.modal_info = []
+            App.left_clicked = False
+    # Close if Clicked Outside
+    if App.left_clicked and not App.modal_info[0].collidepoint(pg.mouse.get_pos()):
+        if isinstance(App.modal_info[1], Player) or App.modal_info[1] == "ST":
+            App.text_boxes[:] = [x for x in App.text_boxes if not x.empty_text == "Enter Name"]
+        App.modal_info = []
+        App.left_clicked = False
+
 
 def draw_screen():
     App.window.fill(App.light_background)
@@ -129,10 +170,14 @@ def draw_screen():
     else: # Display Game
         draw_st_area()
         draw_seats()
+        if len(App.modal_info) > 0:
+            draw_modal()
+        for i in range(len(App.text_boxes)):
+            App.text_boxes[i].draw()
 
 if __name__ == "__main__":
     while True:
         handle_events()
         draw_screen()
         pg.display.flip()
-        CLOCK.tick(60)
+        CLOCK.tick(20)

@@ -1,9 +1,10 @@
 from setup import *
+from text_box import TextBox
 
 class Player:
     def __init__(self, center_pos, seat_num):
-        self.name = "Natalie Gallifrey"
-        self.pronoun = "48.13% Win Rate"
+        self.name = ""
+        self.pronoun = ""
         self.image = None
         self.size = scale_pos(93, 93)
         self.seat_num = seat_num
@@ -38,3 +39,10 @@ class Player:
         # Draw Name and Pronoun Text
         display_text([self.name], (self.name_rect.centerx, self.name_rect.top + 8), 12, Anchor.TOP_MIDDLE)
         display_text([self.pronoun], (self.name_rect.centerx, self.name_rect.bottom - 8), 10, Anchor.BOTTOM_MIDDLE)
+        # Check if the Nameplate has been Clicked
+        if App.left_clicked and self.name_rect.collidepoint(pg.mouse.get_pos()):
+            App.text_boxes[:] = [x for x in App.text_boxes if not x.empty_text == "Enter Name"]
+            App.left_clicked = False
+            App.modal_info = [pg.rect.Rect(scale_pos(600, 375), scale_pos(400, 150)), self]
+            App.text_boxes.append(TextBox("Enter Name", scale_pos(650, 473), scale_pos(115, 42), 12, None, self.name))
+            App.text_boxes.append(TextBox("Enter Name", scale_pos(835, 473), scale_pos(115, 42), 10, None, self.pronoun))
