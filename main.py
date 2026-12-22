@@ -47,6 +47,7 @@ def handle_events():
             case pg.QUIT:
                 exit()
             case pg.MOUSEBUTTONUP:
+                print(str(event.button))
                 if event.button == 1: # Handle Left Click
                     for i in range(len(App.text_boxes)):
                         App.text_boxes[i].selected = False
@@ -55,7 +56,7 @@ def handle_events():
                         if App.text_boxes[i].rect.collidepoint(pg.mouse.get_pos()):
                             App.text_boxes[i].selected = True
                             App.left_clicked = False
-                elif event.button == 2:
+                elif event.button == 3:
                     App.right_clicked = True
             case pg.KEYUP:
                 if event.key == pg.K_F11:
@@ -82,12 +83,18 @@ def handle_events():
                             if potential_text.width <= App.text_boxes[i].width_height[0] - 10:
                                 if event.key == pg.K_SPACE:
                                     App.text_boxes[i].input += " "
+                                    if App.text_boxes[i].change:
+                                        App.text_boxes[i].change(App.text_boxes[i].input)
                                 else:
                                     App.text_boxes[i].input += event.unicode
+                                    if App.text_boxes[i].change:
+                                        App.text_boxes[i].change(App.text_boxes[i].input)
                 elif event.key == pg.K_BACKSPACE:
                     for i in range(len(App.text_boxes)):
                         if App.text_boxes[i].selected and App.text_boxes[i].input != "":
                             App.text_boxes[i].input = App.text_boxes[i].input[:-1]
+                            if App.text_boxes[i].change:
+                                App.text_boxes[i].change(App.text_boxes[i].input)
                 elif event.key == pg.K_RIGHT:
                     if App.host_ip and len(App.seats) < 20:
                         App.seats.append(Seat((0, 0), len(App.seats) + 1, (0, 0), 69, 420))
@@ -190,7 +197,7 @@ def draw_modal():
                 App.modal_info[2] = 0
         display_text(["Search Character:"], scale_pos(1223, 225), 14, Anchor.BOTTOM_MIDDLE)
         for i in range(40 * (App.modal_info[4] - 1), min(len(App.modal_info[3]), 40 * App.modal_info[4])):
-            Token(scale_pos(390 + 90 * (i % 10), 320 + 90 * (i // 10)), "MENU", App.modal_info[3][i], alignment).draw()
+            if Token(scale_pos(390 + 90 * (i % 10), 320 + 90 * (i // 10)), "MENU", App.modal_info[3][i], alignment).draw(): return
         if App.modal_info[4] > 1:
             back_button = Button("Back", scale_pos(720, 670), scale_pos(80, 30), 14)
             if back_button.clicked():

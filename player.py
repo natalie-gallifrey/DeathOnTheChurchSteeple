@@ -1,6 +1,8 @@
+import copy
+
 from setup import *
 from text_box import TextBox
-from token import Token
+from token import Token, DeadState
 
 class Storyteller:
     def __init__(self, st_num):
@@ -36,10 +38,11 @@ class Storyteller:
             App.text_boxes.append(TextBox("Enter Name", scale_pos(835, 473), scale_pos(115, 42), 10, None, self.pronoun))
 
 class Player:
-    def __init__(self, center_pos, seat_num):
+    def __init__(self, center_pos, seat_num, token):
         self.name = ""
         self.pronoun = ""
         self.image = None
+        self.token = token
         self.size = scale_pos(93, 93)
         self.seat_num = seat_num
         self.rect = pg.rect.Rect((center_pos[0] - self.size [0] // 2, center_pos[1] - self.size[1] // 2), self.size)
@@ -66,8 +69,11 @@ class Player:
     def draw(self):
         # Draw Player Image Background and Border
         pg.draw.rect(App.window, App.dark_background, self.rect, border_radius=5)
+        player_image = copy.copy(self.image)
+        if self.token.dead_state != DeadState.ALIVE:
+            player_image = pg.transform.grayscale(player_image)
         if self.image:
-            App.window.blit(self.image, (self.rect.left + 3, self.rect.top + 3))
+            App.window.blit(player_image, (self.rect.left + 3, self.rect.top + 3))
         pg.draw.rect(App.window, App.accent, self.rect, 3, 5)
 
     def draw_name(self):

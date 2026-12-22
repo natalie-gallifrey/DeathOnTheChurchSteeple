@@ -10,6 +10,7 @@ class DeadState(Enum):
     NO_VOTE = 2
 
 def search_characters(text_input):
+    App.modal_info[4] = 1
     if text_input != "":
         App.modal_info[3].clear()
         for i in range(len(App.characters)):
@@ -53,6 +54,10 @@ class Token:
         if self.character:
             App.window.blit(self.character.images[self.alignment], (self.rect.left + 3, self.rect.top - 2))
             display_text([self.character.name], (self.rect.centerx, self.rect.bottom - 10),10, Anchor.BOTTOM_MIDDLE, shrink_fit=True)
+        if self.dead_state != DeadState.ALIVE and isinstance(self.seat_num, int):
+            pg.draw.rect(App.window, App.accent, pg.rect.Rect((self.rect.centerx - self.size[0] // 6, self.rect.top), (self.size[0] // 3, self.size[1] // 3)))
+            if self.dead_state == DeadState.NO_VOTE:
+                pg.draw.circle(App.window, App.selected, (self.rect.centerx, self.rect.top + (self.size[1] // 3) // 2), self.size[0] // 6 - 3)
         # Check if Token is clicked
         if App.left_clicked and self.rect.collidepoint(pg.mouse.get_pos()):
             if self.seat_num == "MENU":
@@ -61,11 +66,12 @@ class Token:
                 App.modal_info[1].alignment = self.alignment
                 refresh_modal_text_boxes()
                 App.modal_info = []
+                return True
             elif not App.modal_info:
                 App.left_clicked = False
                 refresh_modal_text_boxes()
                 App.modal_info = [pg.rect.Rect(scale_pos(300, 200), scale_pos(1000, 500)), self, 0, App.characters.copy(), 1]
-                App.text_boxes.append(TextBox("Search Character", scale_pos(1155, 233), scale_pos(135, 30), 14, search_characters))
+                App.text_boxes.append(TextBox("Search Character", scale_pos(1155, 233), scale_pos(135, 30), 14, change=search_characters))
         elif App.right_clicked and self.rect.collidepoint(pg.mouse.get_pos()):
             if self.dead_state == DeadState.ALIVE:
                 self.dead_state = DeadState.DEAD
@@ -73,3 +79,4 @@ class Token:
                 self.dead_state = DeadState.NO_VOTE
             else:
                 self.dead_state = DeadState.ALIVE
+        return False

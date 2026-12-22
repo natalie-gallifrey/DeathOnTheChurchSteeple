@@ -1,7 +1,7 @@
 from setup import *
 
 class TextBox:
-    def __init__(self, empty_text, top_left, width_height, font_size, enter = None, start_input = ""):
+    def __init__(self, empty_text, top_left, width_height, font_size, enter = None, change = None, start_input = ""):
         self.empty_text = empty_text
         self.top_left = top_left
         self.width_height = width_height
@@ -10,6 +10,7 @@ class TextBox:
         self.input = start_input
         self.rect = pg.Rect(top_left, width_height)
         self.enter = enter
+        self.change = change
 
     def update_sizes(self):
         new_top = round((self.top_left[1] / App.prev_scale) * App.window_scale)
