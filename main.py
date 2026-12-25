@@ -34,7 +34,17 @@ def update_positions():
     for i in range(len(App.characters)):
         App.characters[i].images[Alignment.GOOD] = pg.transform.smoothscale(App.characters[i].og_good, (round(80 * App.window_scale) - 6, round(80 * App.window_scale) - 6))
         App.characters[i].images[Alignment.EVIL] = pg.transform.smoothscale(App.characters[i].og_evil, (round(80 * App.window_scale) - 6, round(80 * App.window_scale) - 6))
+    for i in range(len(App.all_friends)):
+        App.all_friends[i].images[Alignment.GOOD] = pg.transform.smoothscale(App.all_friends[i].og_good,
+                                                                            (round(80 * App.window_scale) - 6,
+                                                                             round(80 * App.window_scale) - 6))
     App.prev_scale = App.window_scale
+    # Update Friends
+    for i in range(len(App.st_friends)):
+        App.st_friends[i].update()
+
+def search_friends(text_input):
+    pass
 
 def handle_events():
     # Reset Inputs
@@ -47,7 +57,6 @@ def handle_events():
             case pg.QUIT:
                 exit()
             case pg.MOUSEBUTTONUP:
-                print(str(event.button))
                 if event.button == 1: # Handle Left Click
                     for i in range(len(App.text_boxes)):
                         App.text_boxes[i].selected = False
@@ -74,6 +83,10 @@ def handle_events():
                         App.prev_scale = App.window_scale
                         update_scale()
                         update_positions()
+                elif event.key == pg.K_F12 and App.host_ip == "ST":
+                    refresh_modal_text_boxes()
+                    App.modal_info = [pg.rect.Rect(scale_pos(300, 200), scale_pos(1000, 500)), "NPC", 1, App.all_friends.copy()]
+                    App.text_boxes.append(TextBox("Search Character", scale_pos(1155, 233), scale_pos(135, 30), 14, change=search_friends))
                 elif event.key == pg.K_RETURN:
                     App.pressed_enter = True
                 elif event.key in ALLOWED_INPUTS:
@@ -119,10 +132,8 @@ def entered_ip(text):
 def setup_game():
     # Create ST Area
     App.storytellers.append(Storyteller(0))
-    bluff_x = 0
     for i in range(3):
-        App.st_bluffs.append(Token(scale_pos(80 + 90 * bluff_x, 330)))
-        bluff_x += 1
+        App.st_bluffs.append(Token(scale_pos(80 + 90 * i, 330)))
     # Create Seats
     for i in range(11):
         angle = (i / 11) * 2 * math.pi - (math.pi / 2)
@@ -148,6 +159,18 @@ def draw_st_area():
     display_text(["Demon Bluffs:"], (App.st_bluffs[1].rect.centerx, App.st_bluffs[1].rect.top - 10), 16, Anchor.BOTTOM_MIDDLE)
     for i in range(3):
         App.st_bluffs[i].draw()
+    # Draw Friends
+    if len(App.st_friends) > 0:
+        display_text(["Game Friends:"], (App.st_bluffs[1].rect.centerx, round(450 * App.window_scale)), 16,
+                     Anchor.BOTTOM_MIDDLE)
+        try:
+            for i in range(len(App.st_friends)):
+                correct_pos = scale_pos(80 + 90 * (i % 3), 500 + 90 * (i // 3))
+                if App.st_friends[i].rect.center != correct_pos:
+                    App.st_friends[i].rect.center = correct_pos
+                App.st_friends[i].draw()
+        except IndexError:
+            pass
 
 def draw_modal():
     # Draw Background
@@ -197,7 +220,7 @@ def draw_modal():
                 App.modal_info[2] = 0
         display_text(["Search Character:"], scale_pos(1223, 225), 14, Anchor.BOTTOM_MIDDLE)
         for i in range(40 * (App.modal_info[4] - 1), min(len(App.modal_info[3]), 40 * App.modal_info[4])):
-            if Token(scale_pos(390 + 90 * (i % 10), 320 + 90 * (i // 10)), "MENU", App.modal_info[3][i], alignment).draw(): return
+            if Token(scale_pos(390 + 90 * ((i - (40 * (App.modal_info[4] - 1))) % 10), 320 + 90 * ((i - (40 * (App.modal_info[4] - 1))) // 10)), "MENU", App.modal_info[3][i], alignment).draw(): return
         if App.modal_info[4] > 1:
             back_button = Button("Back", scale_pos(720, 670), scale_pos(80, 30), 14)
             if back_button.clicked():
@@ -206,6 +229,18 @@ def draw_modal():
             next_button = Button("Next", scale_pos(880, 670), scale_pos(80, 30), 14)
             if next_button.clicked():
                 App.modal_info[4] += 1
+    elif App.modal_info[1] == "NPC":
+        display_text(["Search Friend:"], scale_pos(1223, 225), 14, Anchor.BOTTOM_MIDDLE)
+        for i in range(40 * (App.modal_info[2] - 1), min(len(App.modal_info[3]), 40 * App.modal_info[2])):
+            if Token(scale_pos(390 + 90 * ((i - (40 * (App.modal_info[2] - 1))) % 10), 320 + 90 * ((i - (40 * (App.modal_info[2] - 1))) // 10)), "NPC", App.modal_info[3][i]).draw(): return
+        if App.modal_info[2] > 1:
+            back_button = Button("Back", scale_pos(720, 670), scale_pos(80, 30), 14)
+            if back_button.clicked():
+                App.modal_info[2] -= 1
+        if len(App.modal_info[3]) > 40 * App.modal_info[2]:
+            next_button = Button("Next", scale_pos(880, 670), scale_pos(80, 30), 14)
+            if next_button.clicked():
+                App.modal_info[2] += 1
     # Close if Clicked Outside
     if App.left_clicked and not App.modal_info[0].collidepoint(pg.mouse.get_pos()):
         refresh_modal_text_boxes()

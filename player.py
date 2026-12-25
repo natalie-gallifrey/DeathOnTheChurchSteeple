@@ -67,12 +67,12 @@ class Player:
             self.image = pg.transform.smoothscale(NAME_IMAGE[self.name], (round(93 * App.window_scale) - 6, round(93 * App.window_scale) - 6))
 
     def draw(self):
-        # Draw Player Image Background and Border
+        # Draw Player Image, Background, and Border
         pg.draw.rect(App.window, App.dark_background, self.rect, border_radius=5)
         player_image = copy.copy(self.image)
-        if self.token.dead_state != DeadState.ALIVE:
-            player_image = pg.transform.grayscale(player_image)
         if self.image:
+            if self.token.dead_state != DeadState.ALIVE:
+                player_image = pg.transform.grayscale(player_image)
             App.window.blit(player_image, (self.rect.left + 3, self.rect.top + 3))
         pg.draw.rect(App.window, App.accent, self.rect, 3, 5)
 

@@ -5,7 +5,7 @@ class Alignment(Enum):
     EVIL = 2
 
 class Character:
-    def __init__(self, ident, name, default_alignment, good_image, evil_image, reminders = None, global_reminders = None):
+    def __init__(self, ident, name, default_alignment, good_image, evil_image = None, reminders = None, global_reminders = None):
         self.name = name
         self.ident = ident
         self.default_alignment = default_alignment

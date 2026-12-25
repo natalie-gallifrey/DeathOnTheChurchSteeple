@@ -35,7 +35,7 @@ class Token:
         token_x = round((self.rect.centerx / App.prev_scale) * App.window_scale)
         token_y = round((self.rect.centery / App.prev_scale) * App.window_scale)
         angle = None
-        if self.seat_num and self.seat_num != "ST":
+        if isinstance(self.seat_num, int):
             angle = ((self.seat_num - 1) / len(App.seats)) * 2 * math.pi - (math.pi / 2)
             token_x = round(800 * App.window_scale) + math.cos(angle) * round(280 * App.window_scale)
             token_y = round(450 * App.window_scale) + math.sin(angle) * round(280 * App.window_scale)
@@ -48,7 +48,7 @@ class Token:
             pg.draw.rect(App.window, App.dark_background, self.rect, border_radius=5)
             pg.draw.rect(App.window, App.accent, self.rect, 3, 5)
         # Write Seat Number
-        if self.seat_num and self.seat_num != "ST" and self.seat_num != "MENU":
+        if isinstance(self.seat_num, int):
             display_text([str(self.seat_num)], (self.rect.left + 6, self.rect.top + 6), 12)
         # Draw Token Character
         if self.character:
@@ -64,6 +64,15 @@ class Token:
                 App.left_clicked = False
                 App.modal_info[1].character = self.character
                 App.modal_info[1].alignment = self.alignment
+                refresh_modal_text_boxes()
+                App.modal_info = []
+                return True
+            elif self in App.st_friends:
+                App.left_clicked = False
+                App.st_friends.remove(self)
+            elif self.seat_num == "NPC":
+                App.left_clicked = False
+                App.st_friends.append(self)
                 refresh_modal_text_boxes()
                 App.modal_info = []
                 return True
