@@ -16,9 +16,10 @@ class Character:
         }
         self.og_good = good_image
         self.og_evil = evil_image
+        self.reminder_image = None
         self.reminders = reminders
-        if not self.reminders:
+        if reminders is None:
             self.reminders = []
         self.global_reminders = global_reminders
-        if not self.global_reminders:
+        if global_reminders is None:
             self.global_reminders = []

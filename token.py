@@ -82,6 +82,8 @@ class Token:
                 App.modal_info = [pg.rect.Rect(scale_pos(300, 200), scale_pos(1000, 500)), self, 0, App.characters.copy(), 1]
                 App.text_boxes.append(TextBox("Search Character", scale_pos(1155, 233), scale_pos(135, 30), 14, change=search_characters))
         elif App.right_clicked and self.rect.collidepoint(pg.mouse.get_pos()):
+            if self.seat_num == "ST":
+                self.character = None
             if self.dead_state == DeadState.ALIVE:
                 self.dead_state = DeadState.DEAD
             elif self.dead_state == DeadState.DEAD:

@@ -17,6 +17,7 @@ def update_positions():
     for i in range(len(App.seats)):
         App.seats[i].angle, App.seats[i].token_radius = App.seats[i].token.update()
         App.seats[i].player.update()
+        App.seats[i].update_reminders()
     # Update Modal
     if len(App.modal_info) > 0:
         new_top = round((App.modal_info[0].top / App.prev_scale) * App.window_scale)
@@ -34,6 +35,10 @@ def update_positions():
     for i in range(len(App.characters)):
         App.characters[i].images[Alignment.GOOD] = pg.transform.smoothscale(App.characters[i].og_good, (round(80 * App.window_scale) - 6, round(80 * App.window_scale) - 6))
         App.characters[i].images[Alignment.EVIL] = pg.transform.smoothscale(App.characters[i].og_evil, (round(80 * App.window_scale) - 6, round(80 * App.window_scale) - 6))
+        if App.characters[i].default_alignment == Alignment.GOOD:
+            App.characters[i].reminder_image = pg.transform.smoothscale(App.characters[i].og_good, (round(40 * App.window_scale) - 4, round(40 * App.window_scale) - 4))
+        elif App.characters[i].default_alignment == Alignment.EVIL:
+            App.characters[i].reminder_image = pg.transform.smoothscale(App.characters[i].og_evil, (round(40 * App.window_scale) - 4, round(40 * App.window_scale) - 4))
         test_size = 10
         while GAME_FONT.get_rect(App.characters[i].name, size=int(test_size*App.height/900)).width > round(74 * App.window_scale):
             test_size -= 1
@@ -42,17 +47,36 @@ def update_positions():
         App.all_friends[i].images[Alignment.GOOD] = pg.transform.smoothscale(App.all_friends[i].og_good,
                                                                             (round(80 * App.window_scale) - 6,
                                                                              round(80 * App.window_scale) - 6))
+        App.all_friends[i].reminder_image = pg.transform.smoothscale(App.all_friends[i].og_good,
+                                                                    (round(40 * App.window_scale) - 4,
+                                                                     round(40 * App.window_scale) - 4))
         test_size = 10
         while GAME_FONT.get_rect(App.all_friends[i].name, size=int(test_size*App.height/900)).width > round(74 * App.window_scale):
             test_size -= 1
         App.all_friends[i].font_size = test_size
-    App.prev_scale = App.window_scale
     # Update Friends
     for i in range(len(App.st_friends)):
         App.st_friends[i].update()
+    # Update Reminders from Modal
+    if App.modal_info and isinstance(App.modal_info[1], Seat):
+        for i in range(len(App.modal_info[3])):
+            App.modal_info[3][i].rect.size = scale_pos(40, 40)
+            App.modal_info[3][i].rect.center = (round((App.modal_info[3][i].rect.centerx / App.prev_scale) * App.window_scale), round((App.modal_info[3][i].rect.centery / App.prev_scale) * App.window_scale))
+            App.modal_info[3][i].image = pg.transform.smoothscale(App.modal_info[3][i].og_image,
+                                                                    (round(40 * App.window_scale) - 4,
+                                                                     round(40 * App.window_scale) - 4))
+            App.modal_info[3][i].calculate_text()
+    App.prev_scale = App.window_scale
 
 def search_friends(text_input):
-    pass
+    App.modal_info[2] = 1
+    if text_input != "":
+        App.modal_info[3].clear()
+        for i in range(len(App.all_friends)):
+            if text_input.upper() in App.all_friends[i].name.upper():
+                App.modal_info[3].append(App.all_friends[i])
+    else:
+        App.modal_info[3] = App.all_friends.copy()
 
 def handle_events():
     # Reset Inputs
@@ -157,8 +181,12 @@ def draw_seats():
         App.seats[i].player.draw()
     for i in range(len(App.seats)):
         App.seats[i].token.draw()
-    for i in range(len(App.seats)):
-        App.seats[i].player.draw_name()
+    try:
+        for i in range(len(App.seats)):
+            App.seats[i].player.draw_name()
+            App.seats[i].draw_reminders()
+    except IndexError:
+        pass
 
 def draw_st_area():
     for i in range(len(App.storytellers)):
@@ -237,6 +265,45 @@ def draw_modal():
             next_button = Button("Next", scale_pos(880, 670), scale_pos(80, 30), 14)
             if next_button.clicked():
                 App.modal_info[4] += 1
+    elif isinstance(App.modal_info[1], Seat):
+        if not App.modal_info[3]:
+            reminder_num = 0
+            # Add Global Reminders
+            for i in range(len(App.characters)):
+                for x in range(len(App.characters[i].global_reminders)):
+                    App.modal_info[3].append(Reminder(App.characters[i].global_reminders[x], App.characters[i].reminder_image, pg.rect.Rect(scale_pos(350 + 45 * ((reminder_num % 160) % 20), 280 + 45 * ((reminder_num % 160) // 20)), scale_pos(40, 40)), App.characters[i].images[App.characters[i].default_alignment]))
+                    reminder_num += 1
+            for i in range(len(App.all_friends)):
+                for x in range(len(App.all_friends[i].global_reminders)):
+                    App.modal_info[3].append(Reminder(App.all_friends[i].global_reminders[x], App.all_friends[i].reminder_image, pg.rect.Rect(scale_pos(350 + 45 * ((reminder_num % 160) % 20), 280 + 45 * ((reminder_num % 160) // 20)), scale_pos(40, 40)), App.all_friends[i].images[App.all_friends[i].default_alignment]))
+                    reminder_num += 1
+            # Add Reminders
+            for i in range(len(App.characters)):
+                for x in range(len(App.characters[i].reminders)):
+                    App.modal_info[3].append(Reminder(App.characters[i].reminders[x], App.characters[i].reminder_image, pg.rect.Rect(scale_pos(350 + 45 * ((reminder_num % 160) % 20), 280 + 45 * ((reminder_num % 160) // 20)), scale_pos(40, 40)), App.characters[i].images[App.characters[i].default_alignment]))
+                    reminder_num += 1
+            for i in range(len(App.all_friends)):
+                for x in range(len(App.all_friends[i].reminders)):
+                    App.modal_info[3].append(Reminder(App.all_friends[i].reminders[x], App.all_friends[i].reminder_image, pg.rect.Rect(scale_pos(350 + 45 * ((reminder_num % 160) % 20), 280 + 45 * ((reminder_num % 160) // 20)), scale_pos(40, 40)), App.all_friends[i].images[App.all_friends[i].default_alignment]))
+                    reminder_num += 1
+        for i in range(160 * (App.modal_info[2] - 1), min(len(App.modal_info[3]), 160 * App.modal_info[2])):
+            pg.draw.rect(App.window, App.dark_background, App.modal_info[3][i].rect, border_radius=5)
+            pg.draw.rect(App.window, App.accent, App.modal_info[3][i].rect, 2, 5)
+            App.window.blit(App.modal_info[3][i].image, (App.modal_info[3][i].rect.left + 2, App.modal_info[3][i].rect.top - 2))
+            App.modal_info[3][i].draw_text()
+            if App.modal_info[3][i].rect.collidepoint(pg.mouse.get_pos()) and App.left_clicked:
+                App.modal_info[1].reminders.insert(-1, App.modal_info[3][i])
+                App.modal_info[1].update_reminders()
+                App.modal_info = []
+                return
+        if App.modal_info[2] > 1:
+            back_button = Button("Back", scale_pos(720, 670), scale_pos(80, 30), 14)
+            if back_button.clicked():
+                App.modal_info[2] -= 1
+        if len(App.modal_info[3]) > 160 * App.modal_info[2]:
+            next_button = Button("Next", scale_pos(880, 670), scale_pos(80, 30), 14)
+            if next_button.clicked():
+                App.modal_info[2] += 1
     elif App.modal_info[1] == "NPC":
         display_text(["Search Friend:"], scale_pos(1223, 225), 14, Anchor.BOTTOM_MIDDLE)
         for i in range(40 * (App.modal_info[2] - 1), min(len(App.modal_info[3]), 40 * App.modal_info[2])):

@@ -88,5 +88,5 @@ class Player:
             refresh_modal_text_boxes()
             App.left_clicked = False
             App.modal_info = [pg.rect.Rect(scale_pos(600, 375), scale_pos(400, 150)), self]
-            App.text_boxes.append(TextBox("Enter Name", scale_pos(650, 473), scale_pos(115, 42), 12, None, self.name))
-            App.text_boxes.append(TextBox("Enter Name", scale_pos(835, 473), scale_pos(115, 42), 10, None, self.pronoun))
+            App.text_boxes.append(TextBox("Enter Name", scale_pos(650, 473), scale_pos(115, 42), 12, start_input=self.name))
+            App.text_boxes.append(TextBox("Enter Name", scale_pos(835, 473), scale_pos(115, 42), 10, start_input=self.pronoun))
