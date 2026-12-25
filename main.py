@@ -34,10 +34,18 @@ def update_positions():
     for i in range(len(App.characters)):
         App.characters[i].images[Alignment.GOOD] = pg.transform.smoothscale(App.characters[i].og_good, (round(80 * App.window_scale) - 6, round(80 * App.window_scale) - 6))
         App.characters[i].images[Alignment.EVIL] = pg.transform.smoothscale(App.characters[i].og_evil, (round(80 * App.window_scale) - 6, round(80 * App.window_scale) - 6))
+        test_size = 10
+        while GAME_FONT.get_rect(App.characters[i].name, size=int(test_size*App.height/900)).width > round(74 * App.window_scale):
+            test_size -= 1
+        App.characters[i].font_size = test_size
     for i in range(len(App.all_friends)):
         App.all_friends[i].images[Alignment.GOOD] = pg.transform.smoothscale(App.all_friends[i].og_good,
                                                                             (round(80 * App.window_scale) - 6,
                                                                              round(80 * App.window_scale) - 6))
+        test_size = 10
+        while GAME_FONT.get_rect(App.all_friends[i].name, size=int(test_size*App.height/900)).width > round(74 * App.window_scale):
+            test_size -= 1
+        App.all_friends[i].font_size = test_size
     App.prev_scale = App.window_scale
     # Update Friends
     for i in range(len(App.st_friends)):

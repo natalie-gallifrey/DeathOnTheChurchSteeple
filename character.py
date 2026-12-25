@@ -9,6 +9,7 @@ class Character:
         self.name = name
         self.ident = ident
         self.default_alignment = default_alignment
+        self.font_size = 0
         self.images = {
             Alignment.GOOD: good_image,
             Alignment.EVIL: evil_image

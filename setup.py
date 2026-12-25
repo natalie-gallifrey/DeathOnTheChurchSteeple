@@ -240,6 +240,24 @@ LLEECH = Character("lleech", "Lleech", Alignment.EVIL, pg.image.load(os.path.joi
 ALHADIKHIA = Character("alhadikhia", "Al-Hadikhia", Alignment.EVIL, pg.image.load(os.path.join("Character Images", "alhadikhia_good.png")), pg.image.load(os.path.join("Character Images", "alhadikhia_evil.png")))
 RIOT = Character("riot", "Riot", Alignment.EVIL, pg.image.load(os.path.join("Character Images", "riot_good.png")), pg.image.load(os.path.join("Character Images", "riot_evil.png")))
 LEVIATHAN = Character("leviathan", "Leviathan", Alignment.EVIL, pg.image.load(os.path.join("Character Images", "leviathan_good.png")), pg.image.load(os.path.join("Character Images", "leviathan_evil.png")))
+THIEF = Character("thief", "Thief", Alignment.GOOD, pg.image.load(os.path.join("Character Images", "thief_good.png")), pg.image.load(os.path.join("Character Images", "thief_evil.png")))
+BUREAUCRAT = Character("bureaucrat", "Bureaucrat", Alignment.GOOD, pg.image.load(os.path.join("Character Images", "bureaucrat_good.png")), pg.image.load(os.path.join("Character Images", "bureaucrat_evil.png")))
+BARISTA = Character("barista", "Barista", Alignment.GOOD, pg.image.load(os.path.join("Character Images", "barista_good.png")), pg.image.load(os.path.join("Character Images", "barista_evil.png")))
+HARLOT = Character("harlot", "Harlot", Alignment.GOOD, pg.image.load(os.path.join("Character Images", "harlot_good.png")), pg.image.load(os.path.join("Character Images", "harlot_evil.png")))
+BUTCHER = Character("butcher", "Butcher", Alignment.GOOD, pg.image.load(os.path.join("Character Images", "butcher_good.png")), pg.image.load(os.path.join("Character Images", "butcher_evil.png")))
+CACKLEJACK = Character("cacklejack", "Cacklejack", Alignment.GOOD, pg.image.load(os.path.join("Character Images", "cacklejack_good.png")), pg.image.load(os.path.join("Character Images", "cacklejack_evil.png")))
+GUNSLINGER = Character("gunslinger", "Gunslinger", Alignment.GOOD, pg.image.load(os.path.join("Character Images", "gunslinger_good.png")), pg.image.load(os.path.join("Character Images", "gunslinger_evil.png")))
+MATRON = Character("matron", "Matron", Alignment.GOOD, pg.image.load(os.path.join("Character Images", "matron_good.png")), pg.image.load(os.path.join("Character Images", "matron_evil.png")))
+GANGSTER = Character("gangster", "Gangster", Alignment.GOOD, pg.image.load(os.path.join("Character Images", "gangster_good.png")), pg.image.load(os.path.join("Character Images", "gangster_evil.png")))
+BONECOLLECTOR = Character("bonecollector", "Bone Collector", Alignment.GOOD, pg.image.load(os.path.join("Character Images", "bonecollector_good.png")), pg.image.load(os.path.join("Character Images", "bonecollector_evil.png")))
+JUDGE = Character("judge", "Judge", Alignment.GOOD, pg.image.load(os.path.join("Character Images", "judge_good.png")), pg.image.load(os.path.join("Character Images", "judge_evil.png")))
+APPRENTICE = Character("apprentice", "Apprentice", Alignment.GOOD, pg.image.load(os.path.join("Character Images", "apprentice_good.png")), pg.image.load(os.path.join("Character Images", "apprentice_evil.png")))
+BEGGAR = Character("beggar", "Beggar", Alignment.GOOD, pg.image.load(os.path.join("Character Images", "beggar_good.png")), pg.image.load(os.path.join("Character Images", "beggar_evil.png")))
+DEVIANT = Character("deviant", "Deviant", Alignment.GOOD, pg.image.load(os.path.join("Character Images", "deviant_good.png")), pg.image.load(os.path.join("Character Images", "deviant_evil.png")))
+SCAPEGOAT = Character("scapegoat", "Scapegoat", Alignment.GOOD, pg.image.load(os.path.join("Character Images", "scapegoat_good.png")), pg.image.load(os.path.join("Character Images", "scapegoat_evil.png")))
+GNOME = Character("gnome", "Gnome", Alignment.GOOD, pg.image.load(os.path.join("Character Images", "gnome_good.png")), pg.image.load(os.path.join("Character Images", "gnome_evil.png")))
+BISHOP = Character("bishop", "Bishop", Alignment.GOOD, pg.image.load(os.path.join("Character Images", "bishop_good.png")), pg.image.load(os.path.join("Character Images", "bishop_evil.png")))
+VOUDON = Character("voudon", "Voudon", Alignment.GOOD, pg.image.load(os.path.join("Character Images", "voudon_good.png")), pg.image.load(os.path.join("Character Images", "voudon_evil.png")))
 
 ANGEL = Character("angel", "Angel", Alignment.GOOD, pg.image.load(os.path.join("NPC Images", "angel.png")))
 BUDDHIST = Character("buddhist", "Buddhist", Alignment.GOOD, pg.image.load(os.path.join("NPC Images", "buddhist.png")))
@@ -266,7 +284,8 @@ TOR = Character("tor", "Tor", Alignment.GOOD, pg.image.load(os.path.join("NPC Im
 VENTRILOQUIST = Character("ventriloquist", "Ventriloquist", Alignment.GOOD, pg.image.load(os.path.join("NPC Images", "ventriloquist.png")))
 ZENOMANCER = Character("zenomancer", "Zenomancer", Alignment.GOOD, pg.image.load(os.path.join("NPC Images", "zenomancer.png")))
 
-standard_amy_order = []
+standard_amy_order = ["thief", "bureaucrat", "barista", "harlot", "butcher", "cacklejack", "gunslinger", "matron", "gangster", "bonecollector", "judge",
+                      "apprentice", "beggar", "deviant", "scapegoat", "gnome", "bishop", "voudon"]
 
 def change_names(): # This is just to automate the process of renaming character images to fit the code
     all_images = [f for f in os.listdir(os.path.join("Character Images"))]
@@ -285,7 +304,7 @@ def claude_make_the_character_declaration_for_each_image_pair_make_no_mistakes()
         if identification_of_the_character not in list_of_characters_already_processed_to_avoid_duplicates:
             list_of_characters_already_processed_to_avoid_duplicates.append(identification_of_the_character)
             print(identification_of_the_character.upper() + " = Character(\"" + identification_of_the_character + "\", \"" +
-                  identification_of_the_character.capitalize() + "\", Alignment.EVIL, pg.image.load(os.path.join(\"Character Images\", \"" +
+                  identification_of_the_character.capitalize() + "\", Alignment.GOOD, pg.image.load(os.path.join(\"Character Images\", \"" +
                   identification_of_the_character + "_good.png\")), pg.image.load(os.path.join(\"Character Images\", \"" +
                   identification_of_the_character + "_evil.png\")))")
     print("")
@@ -324,7 +343,8 @@ class App:
                   RECLUSE, GOLEM, SWEETHEART, PLAGUEDOCTOR, KLUTZ, MOONCHILD, SAINT, BARBER, HATTER, MUTANT, POLITICIAN, ZEALOT, DAMSEL, SNITCH, HERETIC, PUZZLEMASTER, MEZEPHELES,
                   GODFATHER, POISONER, DEVILSADVOCATE, SPY, HARPY, WITCH, CERENOVUS, FEARMONGER, PITHAG, PSYCHOPATH, ASSASSIN, WIZARD, XAAN, MARIONETTE, WRAITH, SUMMONER, EVILTWIN,
                   GOBLIN, BOOMDANDY, MASTERMIND, SCARLETWOMAN, VIZIER, ORGANGRINDER, BOFFIN, BARON, YAGGABABBLE, PUKKA, LILMONSTA, NODASHII, IMP, SHABALOTH, OJO, KAZALI, PO, ZOMBUUL,
-                  VIGORMORTIS, VORTOX, LEGION, FANGGU, LORDOFTYPHON, LLEECH, ALHADIKHIA, RIOT, LEVIATHAN]
+                  VIGORMORTIS, VORTOX, LEGION, FANGGU, LORDOFTYPHON, LLEECH, ALHADIKHIA, RIOT, LEVIATHAN, THIEF, BUREAUCRAT, BARISTA, HARLOT, BUTCHER, CACKLEJACK, GUNSLINGER, MATRON,
+                  GANGSTER, BONECOLLECTOR, JUDGE, APPRENTICE, BEGGAR, DEVIANT, SCAPEGOAT, GNOME, BISHOP, VOUDON]
     all_friends = [ANGEL, BUDDHIST, DEUSEXFIASCO, DOOMSAYER, DUCHESS, FERRYMAN, FIBBIN, FIDDLER, HELLSLIBRARIAN, REVOLUTIONARY, SENTINEL, SPIRITOFIVORY, TOYMAKER,
                    BIGWIG, BOOTLEGGER, GARDENER, GODOFUG, HINDU, KNAVES, POPE, STORMCATCHER, TOR, VENTRILOQUIST, ZENOMANCER]
     # Input
@@ -343,7 +363,7 @@ class App:
 
 # Utility Functions:
 
-def display_text(lines, position, font_size = 50, anchor = Anchor.TOP_LEFT, colour = App.text_colour, shrink_fit = False):
+def display_text(lines, position, font_size = 50, anchor = Anchor.TOP_LEFT, colour = App.text_colour):
     y = 0
     for i in range(len(lines)):
         line = lines[i]

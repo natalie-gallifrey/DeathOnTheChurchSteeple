@@ -53,7 +53,7 @@ class Token:
         # Draw Token Character
         if self.character:
             App.window.blit(self.character.images[self.alignment], (self.rect.left + 3, self.rect.top - 2))
-            display_text([self.character.name], (self.rect.centerx, self.rect.bottom - 10),10, Anchor.BOTTOM_MIDDLE, shrink_fit=True)
+            display_text([self.character.name], (self.rect.centerx, self.rect.bottom - 10),self.character.font_size, Anchor.BOTTOM_MIDDLE)
         if self.dead_state != DeadState.ALIVE and isinstance(self.seat_num, int):
             pg.draw.rect(App.window, App.accent, pg.rect.Rect((self.rect.centerx - self.size[0] // 6, self.rect.top), (self.size[0] // 3, self.size[1] // 3)))
             if self.dead_state == DeadState.NO_VOTE:
